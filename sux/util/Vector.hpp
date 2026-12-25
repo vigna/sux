@@ -232,11 +232,12 @@ template <typename T, AllocType AT = MALLOC> class Vector : public Expandable {
 	size_t bitCount() const { return sizeof(*this) * 8 + _capacity * sizeof(T) * 8; }
 
   private:
+	/** Rounds up a size in bytes to a multiple of the page size. */
 	static size_t page_aligned(size_t size) {
 		if (AT == FORCEHUGEPAGE)
-			return ((2 * 1024 * 1024 - 1) | (size * sizeof(T) - 1)) + 1;
+			return ((2 * 1024 * 1024 - 1) | (size - 1)) + 1;
 		else
-			return ((4 * 1024 - 1) | (size * sizeof(T) - 1)) + 1;
+			return ((4 * 1024 - 1) | (size - 1)) + 1;
 	}
 
 	void remap(size_t size) {
@@ -256,7 +257,7 @@ template <typename T, AllocType AT = MALLOC> class Vector : public Expandable {
 			else {
 #ifndef MREMAP_MAYMOVE
 				mem = mmap(nullptr, space, PROT, FLAGS, -1, 0);
-				memcpy(mem, data, page_aligned(_capacity * sizeof(T)));
+				memcpy(mem, data, min(space, page_aligned(_capacity * sizeof(T))));
 				int resunmap = munmap(data, page_aligned(_capacity * sizeof(T)));
 				assert(resunmap == 0 && "mmunmap (remapping) failed");
 #else

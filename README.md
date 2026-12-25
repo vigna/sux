@@ -1,4 +1,4 @@
-Sux 1.0.3
+Sux 1.0.5
 =========
 
 Welcome to the C++ part of the [Sux](http://sux.di.unimi.it/) project.

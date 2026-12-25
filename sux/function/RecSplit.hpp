@@ -546,7 +546,7 @@ template <size_t LEAF_SIZE, util::AllocType AT = util::AllocType::MALLOC> class 
 				for (size_t i = start; i < end; i++) {
 					temp[count[remap16(remix(bucket[i] + x), m) >= split]++] = bucket[i];
 				}
-				copy(&temp[0], &temp[m], &bucket[start]);
+				copy(temp.begin(), temp.begin() + m, bucket.begin() + start);
 				x -= start_seed[level];
 				const auto log2golomb = golomb_param(m);
 				builder.appendFixed(x, log2golomb);
@@ -582,7 +582,7 @@ template <size_t LEAF_SIZE, util::AllocType AT = util::AllocType::MALLOC> class 
 				for (size_t i = start; i < end; i++) {
 					temp[count[uint16_t(remap16(remix(bucket[i] + x), m)) / lower_aggr]++] = bucket[i];
 				}
-				copy(&temp[0], &temp[m], &bucket[start]);
+				copy(temp.begin(), temp.begin() + m, bucket.begin() + start);
 
 				x -= start_seed[level];
 				const auto log2golomb = golomb_param(m);
@@ -621,7 +621,7 @@ template <size_t LEAF_SIZE, util::AllocType AT = util::AllocType::MALLOC> class 
 				for (size_t i = start; i < end; i++) {
 					temp[count[uint16_t(remap16(remix(bucket[i] + x), m)) / _leaf]++] = bucket[i];
 				}
-				copy(&temp[0], &temp[m], &bucket[start]);
+				copy(temp.begin(), temp.begin() + m, bucket.begin() + start);
 
 				x -= start_seed[level];
 				const auto log2golomb = golomb_param(m);

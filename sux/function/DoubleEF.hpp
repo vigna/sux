@@ -85,8 +85,8 @@ template <util::AllocType AT = util::AllocType::MALLOC> class DoubleEF {
 	__inline size_t position_size_words() const { return (num_buckets + 1 + (u_position >> l_position) + 63) / 64; }
 
 	__inline size_t jump_size_words() const {
-		size_t size = (num_buckets / super_q) * super_q_size * 2;                                        // Whole blocks
-		if (num_buckets % super_q != 0) size += (1 + ((num_buckets % super_q + q - 1) / q + 3) / 4) * 2; // Partial block
+		size_t size = ((num_buckets + 1) / super_q) * super_q_size * 2;                                              // Whole blocks
+		if ((num_buckets + 1) % super_q != 0) size += (1 + (((num_buckets + 1) % super_q + q - 1) / q + 3) / 4) * 2; // Partial block
 		return size;
 	}
 
@@ -295,11 +295,11 @@ template <util::AllocType AT = util::AllocType::MALLOC> class DoubleEF {
 	}
 
 	uint64_t bitCountCumKeys() const {
-		return (num_buckets + 1) * l_cum_keys + num_buckets + 1 + (u_cum_keys >> l_cum_keys) + jump_size_words() / 2;
+		return (num_buckets + 1) * l_cum_keys + num_buckets + 1 + (u_cum_keys >> l_cum_keys) + jump_size_words() * 64 / 2;
 	}
 
 	uint64_t bitCountPosition() const {
-		return (num_buckets + 1) * l_position + num_buckets + 1 + (u_position >> l_position) + jump_size_words() / 2;
+		return (num_buckets + 1) * l_position + num_buckets + 1 + (u_position >> l_position) + jump_size_words() * 64 / 2;
 	}
 };
 

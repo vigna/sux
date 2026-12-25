@@ -1,5 +1,21 @@
 (This file, CHANGES, lists fixes. See NEWS for new features and enhancements.)
 
+1.0.5 2026-12-25
+
+  * Fixed an out-of-bounds write when building RecSplit instances whose
+    number of buckets is a multiple of 1024. The serialization format has
+    not changed.
+
+  * RecSplit's bitCount() and the printed statistics were underestimating
+    the space used by the Elias-Fano lists.
+
+  * Vectors using memory mapping (i.e., all allocation types except for
+    MALLOC) were leaking memory; moreover, on systems without mremap()
+    shrinking them could write out of bounds.
+
+  * Unoptimized builds of RecSplit do not fail anymore on recent versions
+    of GCC, which check the indices of standard vectors.
+
 1.0.4 2023-06-11
 
   * Fixed off-by-one sizing of selection structures in Elias-Fano lists.
