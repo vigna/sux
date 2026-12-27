@@ -1,5 +1,11 @@
 (This file, NEWS, lists new features and enhancements. See CHANGES for fixes.)
 
+1.0.6 2026-12-27
+
+  * Rank9 and Rank9Sel now store second-level counts in reverse order,
+    following an idea of Simon Gog. In this way, the first word of a block
+    does not need to be handled as a special case.
+
 1.0.5 2026-12-25
 
   * Sux now requires C++20.

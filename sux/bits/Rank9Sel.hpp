@@ -271,13 +271,13 @@ template <util::AllocType AT = util::AllocType::MALLOC> class Rank9Sel : public 
 		const uint64_t offset_in_block = (ULEQ_STEP_9(subcounts, rank_in_block_step_9) * ONES_STEP_9 >> 54 & 0x7);
 
 		const uint64_t word = block_left + offset_in_block;
-		const uint64_t rank_in_word = rank_in_block - (subcounts >> ((offset_in_block - 1) & 7) * 9 & 0x1FF);
+		const uint64_t rank_in_word = rank_in_block - (subcounts >> (offset_in_block ^ 7) * 9 & 0x1FF);
 		assert(offset_in_block <= 7);
 
 #ifdef DEBUG
 		printf("rank_in_block: %" PRId64 " offset_in_block: %" PRId64 " rank_in_word: %" PRId64 "\n", rank_in_block, offset_in_block, rank_in_word);
 		printf("subcounts: ");
-		for (int i = 0; i < 7; i++) printf("%" PRId64 " ", subcounts >> i * 9 & 0x1FF);
+		for (int i = 7; i-- != 0;) printf("%" PRId64 " ", subcounts >> i * 9 & 0x1FF);
 		printf("\n");
 		fflush(stdout);
 #endif

@@ -41,6 +41,11 @@ using namespace sux;
 /** A class implementing Rank9, a ranking structure using
  * 25% additional space and providing very fast ranking.
  *
+ * Second-level counts are stored in reverse order, following an idea of
+ * Simon Gog: in this way, the (implicit) second-level count of the first
+ * word of a block is obtained by a right shift of 63 bits, without having
+ * to handle it as a special case.
+ *
  * The constructors of this class only store a reference
  * to a provided bit vector. Should the content of the
  * bit vector change, the results will be unpredictable.
@@ -87,7 +92,7 @@ template <util::AllocType AT = util::AllocType::MALLOC> class Rank9 : public Ran
 			counts[pos] = num_ones;
 			num_ones += __builtin_popcountll(bits[i]);
 			for (int j = 1; j < 8; j++) {
-				counts[pos + 1] |= (num_ones - counts[pos]) << 9 * (j - 1);
+				counts[pos + 1] |= (num_ones - counts[pos]) << 9 * (7 - j);
 				if (i + j < num_words) num_ones += __builtin_popcountll(bits[i + j]);
 			}
 		}
@@ -100,8 +105,8 @@ template <util::AllocType AT = util::AllocType::MALLOC> class Rank9 : public Ran
 	uint64_t rank(const size_t k) {
 		const uint64_t word = k / 64;
 		const uint64_t block = word / 4 & ~1;
-		const int offset = word % 8 - 1;
-		return counts[block] + (counts[block + 1] >> (offset + (offset >> (sizeof offset * 8 - 4) & 0x8)) * 9 & 0x1FF) + __builtin_popcountll(bits[word] & ((1ULL << k % 64) - 1));
+		const int offset = word % 8 ^ 7;
+		return counts[block] + (counts[block + 1] >> offset * 9 & 0x1FF) + __builtin_popcountll(bits[word] & ((1ULL << k % 64) - 1));
 	}
 
 	/** Returns an estimate of the size in bits of this structure. */
